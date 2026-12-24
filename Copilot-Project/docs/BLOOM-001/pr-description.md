@@ -18,6 +18,7 @@ The project includes a gated, eleven-stage SDLC workflow adapted for GitHub Copi
 - Added Copilot hook guards for environment-file access, artifact routing, prerequisite approvals, code/test gating, post-edit formatting, JSON checks, and TypeScript checks.
 - Mirrored the stock-display fix from the Claude project: after a successful order, the product row immediately shows the reduced stock; failed orders do not change it. The API and markup remain unchanged.
 - Added tests for successful and failed orders, receipt-link preservation, stock clamping at zero, and the Stock column position.
+- Configured the Capstone-level Copilot CI workflow to run for pull requests targeting `Copilot_Project`.
 
 ## Test evidence
 
