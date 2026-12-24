@@ -126,3 +126,61 @@ CI run link: not available yet. Nothing was pushed before this PR, so CI has not
 - [ ] Every file in the diff is accounted for under Changes Made
 
 🤖 Generated with [Claude Code](https://claude.com/claude-code)
+
+## Update for PR #1: refresh stock after an order
+
+Branch: `fix/refresh-stock-after-order`. Commit: `932253f`.
+
+### Summary
+
+After a customer placed an order, the Stock cell kept the old number until the page was reloaded. This change lowers the shown stock right away after a successful order. The server API is not changed. A manual check in Microsoft Edge confirmed the fix.
+
+### Changes Made
+
+- `src/client-script.ts` (modified): after a successful order, subtracts the ordered quantity from the Stock cell. No API change.
+- `__tests__/unit/client-script.test.ts` (modified): adds tests for a successful order (stock goes down) and a failed order (stock stays the same).
+- `__tests__/unit/pages.test.ts` (modified): updates the check for the Stock column position.
+- `docs/BLOOM-001/verification.md` (modified): records the manual Edge results for this fix.
+- `docs/BLOOM-001/development-report.md` (modified): adds a maintenance note about this fix.
+- `docs/BLOOM-001/pr-description.md` (modified): this section.
+
+### Test Evidence
+
+Run on commit `932253f`, 2026-12-24.
+
+`npm run test:coverage:all` (key lines):
+
+```
+Test Files  32 passed (32)
+Tests  226 passed (226)
+Statements : 98.88% ( 623/630 )
+Branches   : 98.24% ( 335/341 )
+Functions  : 99.49% ( 196/197 )
+Lines      : 98.85% ( 603/610 )
+```
+
+Other checks:
+- `npm run lint`: passed.
+- `npm run check-types`: passed.
+- `npm run build`: passed.
+- `npm audit --audit-level=high`: 0 high issues.
+- Manual check in Microsoft Edge: stock went down after an order, without a reload.
+- `npm run prettier:check` fails on this Windows machine because of CRLF line endings. With `--end-of-line auto`, the check passes for `src` and `__tests__`.
+
+CI run link: none yet. No CI checks have appeared on PR #1 (it shows "Checks 0"). The cause is unknown.
+
+### Known Limitations
+
+- The average rating still updates only on reload.
+- Orders placed in another tab appear only after a reload.
+- Only Microsoft Edge was checked by hand. Chrome, Firefox and other browsers were not checked.
+- No CI checks have appeared on PR #1, so CI is not confirmed green.
+- Local `prettier:check` fails on CRLF line endings (see Test Evidence).
+- Nothing in this change is marked "Not Found".
+
+### Reviewer Checklist
+
+- [ ] Placing an order lowers the Stock cell without a reload
+- [ ] Ordering more than the stock available leaves the Stock cell unchanged
+- [ ] Review the test evidence above
+- [ ] Check CI status on PR #1 (CI is not confirmed green; no checks have appeared yet)
