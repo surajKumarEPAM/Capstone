@@ -25,6 +25,10 @@ The approved application verification reported 223 tests passing, 98.85% line co
 | `npm audit --audit-level=high` | PASS | 0 vulnerabilities. |
 | Copilot UI discovery and hook runtime | Pending | Requires a trusted VS Code Copilot session; file presence alone does not prove execution. |
 
+## Stock-display follow-up for Copilot PR
+
+The Copilot client now subtracts the successful order quantity from the matching row's Stock cell. Unit tests cover success, failure, receipt-link retention, zero clamping, and the Stock column position. On Windows with Node `v24.15.0`, lint, Prettier, type checks, build, 177 unit tests, 49 integration tests, the combined 226-test coverage run (98.85% lines, 98.24% branches), and the high-severity dependency audit all passed. The human-reported Edge recheck for the equivalent Claude change is recorded in PR #1; this Copilot branch was not separately checked in a browser.
+
 ## Remaining manual checks
 
 - Verify the app flow in Chrome, Edge, and Firefox (TC-201/TC-202).
