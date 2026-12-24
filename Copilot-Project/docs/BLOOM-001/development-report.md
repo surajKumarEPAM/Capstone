@@ -374,3 +374,11 @@ Scope: human-approved fixes for CR-01, CR-03, CR-05, CR-06, CR-07. CR-02 is a do
 Results (Node 26.15.0): lint, prettier:check, check-types, build exit 0; `npm test` 24 files, 174 tests passed; `npm run test:integration` 8 files, 49 tests passed; `npm run test:coverage:all` 32 files, 223 tests passed, 98.85% lines, 98.24% branches, exit 0; `npm audit --audit-level=high` 0 vulnerabilities.
 
 Deviations: `engines.node` changed to `>=20.19.0` (not requested explicitly). `LoadResult.corrupt` remains in use by tests and now the log is emitted next to it. DR-33's closed set is widened by one code as the human decided. Nothing committed.
+
+## Copilot branch follow-up — stock display after ordering
+
+Mirrored the stock-display maintenance fix from Claude PR #1 in the Copilot project. After a successful order, the client subtracts the server-confirmed order quantity from that row's Stock cell; failed or malformed responses leave the display unchanged. The API and rendered table markup are unchanged.
+
+- Added unit coverage for successful and failed orders, receipt-link retention, clamping at zero, and the Stock column position.
+- Verification on Windows with Node `v24.15.0`: lint, Prettier, type checks, and build passed; 177 unit tests and 49 integration tests passed; the combined coverage run passed 226 tests with 98.85% line and 98.24% branch coverage; `npm audit --audit-level=high` found 0 vulnerabilities.
+- Browser behavior for this Copilot branch was not independently re-tested; the equivalent Edge recheck was reported for the Claude implementation in PR #1.
