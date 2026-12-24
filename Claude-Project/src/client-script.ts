@@ -9,6 +9,7 @@ export const CLIENT_SCRIPT: string = String.raw`(function () {
   var NETWORK_TEXT = 'The request could not be sent.';
   var ORDER_TEXT = 'Order placed.';
   var RATING_TEXT = 'Rating saved.';
+  var STOCK_COLUMN = 3;
 
   var status = document.getElementById('status');
 
@@ -89,6 +90,15 @@ export const CLIENT_SCRIPT: string = String.raw`(function () {
     }
   }
 
+  function reduceStock(form, data) {
+    var quantity = data && data.order && data.order.quantity;
+    var row = form.closest('tr');
+    var cell = row && row.cells[STOCK_COLUMN];
+    if (cell && typeof quantity === 'number') {
+      cell.textContent = String(Math.max(0, Number(cell.textContent) - quantity));
+    }
+  }
+
   function showRated(data) {
     var average = data && data.averageRating;
     if (typeof average === 'string') {
@@ -123,7 +133,10 @@ export const CLIENT_SCRIPT: string = String.raw`(function () {
       send(
         '/api/orders',
         { itemId: form.getAttribute('data-item-id'), quantity: fieldValue(form, 'quantity') },
-        showOrderPlaced
+        function (data) {
+          showOrderPlaced(data);
+          reduceStock(form, data);
+        }
       );
     });
   }

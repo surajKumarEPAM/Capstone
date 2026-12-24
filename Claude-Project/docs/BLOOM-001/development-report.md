@@ -374,3 +374,12 @@ Scope: human-approved fixes for CR-01, CR-03, CR-05, CR-06, CR-07. CR-02 is a do
 Results (Node 26.15.0): lint, prettier:check, check-types, build exit 0; `npm test` 24 files, 174 tests passed; `npm run test:integration` 8 files, 49 tests passed; `npm run test:coverage:all` 32 files, 223 tests passed, 98.85% lines, 98.24% branches, exit 0; `npm audit --audit-level=high` 0 vulnerabilities.
 
 Deviations: `engines.node` changed to `>=20.19.0` (not requested explicitly). `LoadResult.corrupt` remains in use by tests and now the log is emitted next to it. DR-33's closed set is widened by one code as the human decided. Nothing committed.
+
+## Maintenance
+
+Stale Stock after ordering (found in Edge): the order message appeared but the row kept the old Stock until reload. Saved data was correct.
+
+- Fix: on a successful order, `src/client-script.ts` subtracts `order.quantity` (already in the 201 response) from the Stock cell of that row. No API, markup or CSP change. Failed orders leave the cell unchanged.
+- Tests: two in `__tests__/unit/client-script.test.ts` (success, failure) and one in `__tests__/unit/pages.test.ts` (Stock stays the fourth column). The fake element gained `closest`.
+- Results (Node 26.15.0): lint, check-types, build exit 0; unit 177 passed; integration 49 passed; coverage run 226 passed, 98.85% lines, 98.24% branches; audit 0 vulnerabilities. `prettier:check` fails locally on 62 files because the working copy has CRLF line endings; with `--end-of-line auto` all files pass. Vitest had to be run from a path with an uppercase drive letter.
+- Limits: the new value is the shown stock minus this order, so orders made in another tab appear only after a reload. The average rating is still refreshed only on reload. Not re-checked in a real browser.
