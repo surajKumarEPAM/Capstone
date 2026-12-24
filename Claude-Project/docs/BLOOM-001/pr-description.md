@@ -129,6 +129,8 @@ CI run link: not available yet. Nothing was pushed before this PR, so CI has not
 
 ## Update for PR #1: refresh stock after an order
 
+PR link: https://github.com/surajKumarEPAM/Capstone/pull/1
+
 Branch: `fix/refresh-stock-after-order`. Commit: `932253f`.
 
 ### Summary
