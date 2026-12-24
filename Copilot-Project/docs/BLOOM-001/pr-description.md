@@ -16,10 +16,12 @@ The project includes a gated, eleven-stage SDLC workflow adapted for GitHub Copi
 - Kept the workflow state machine and artifact routing in `workflow/` and preserved all approved product requirements and application source/tests.
 - Updated setup and pipeline documentation for Copilot; removed obsolete model-cost reporting that relied on a non-portable transcript format.
 - Added Copilot hook guards for environment-file access, artifact routing, prerequisite approvals, code/test gating, post-edit formatting, JSON checks, and TypeScript checks.
+- Mirrored the stock-display fix from the Claude project: after a successful order, the product row immediately shows the reduced stock; failed orders do not change it. The API and markup remain unchanged.
+- Added tests for successful and failed orders, receipt-link preservation, stock clamping at zero, and the Stock column position.
 
 ## Test evidence
 
-Verification of this port is recorded in `verification.md`: lint, formatting, type checks, 223 unit/integration tests, build, coverage, dependency audit, and synthetic hook-event checks all passed on Windows with Node `v24.15.0`. Copilot customization discovery and runtime behavior still require confirmation in a trusted VS Code Copilot session.
+The recorded port validation is in `verification.md`. For this PR, the final Copilot tree was checked on Windows with Node `v24.15.0`: lint, formatting, type checks, 177 unit tests, 49 integration tests, build, and the combined 226-test coverage run all passed. Coverage is 98.85% lines and 98.24% branches; `npm audit --audit-level=high` found no vulnerabilities. The targeted stock-display tests passed. Copilot customization discovery and hook runtime still require confirmation in a trusted VS Code Copilot session.
 
 ## Known limitations
 
