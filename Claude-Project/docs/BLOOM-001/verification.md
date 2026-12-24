@@ -3,12 +3,14 @@
 Stage: testing (stage 10). Date: 2026-12-16. Skill: `verify-plant-shop`, full mode.
 Environment: Windows 11, Node 26.15.0 (the only Node installed), working tree of branch `capstone2-claude`, **nothing committed**.
 Every result below comes from a command run in this stage. Output is quoted from the saved runs; lines were trimmed only where noted. No production code or test was edited.
+Update 2026-12-24: added the manual browser results reported by the human (section 8.4). No command was re-run for this update.
+Second update 2026-12-24: added the human's Edge recheck of the stock-display fix (8.4) and the development stage's results for the fixed working tree (section 10). No command was re-run for this update.
 
 ## 1. Verdict
 
 **Automated checks: PASS** (every command exits 0, 223 tests pass, coverage 98.85% lines and 98.24% branches against a 90% gate, audit clean, clean-copy run passes, receipt content check passes, live smoke run and hostile-input probes pass).
 
-**Not yet verified (human or CI must do):** Node 20 and 22 and the Windows CI job (NFR-13), the browser checklist TC-201/TC-202 (NFR-14, NFR-15), TC-204 README reading by the human, and graceful SIGINT/SIGTERM shutdown (CR-03). So the stage is **PASS with manual items outstanding**, not a full sign-off. See section 8.
+**Not yet verified (human or CI must do):** Node 20 and 22 and the Windows CI job (NFR-13), the rest of the browser checklist (TC-201 is **partly done**: Edge only, some steps; TC-202 not done; NFR-14, NFR-15; see 8.4), TC-204 README reading by the human, and graceful SIGINT/SIGTERM shutdown (CR-03). So the stage is **PASS with manual items outstanding**, not a full sign-off. See section 8.
 
 ## 2. Gate commands (full mode, working tree)
 
@@ -194,7 +196,7 @@ An earlier attempt to copy the tree with a combined command containing `rm -rf` 
 
 ## 8. Manual items for the human
 
-These were NOT run by me and are NOT marked pass.
+These were NOT run by me. Only the browser steps the human reported on 2026-12-24 (8.4) are marked pass; everything else here is not.
 
 ### 8.1 Graceful shutdown (CR-03), POSIX or a real console
 
@@ -241,7 +243,7 @@ Also try (not run by me): corrupt data file start (write `{` into `shop.json`, s
 | TC-198 | NFR-10 coverage | **Run, pass** | section 3: 98.85% lines, 98.24% branches |
 | TC-199 | NFR-11 static checks | **Run, pass** | section 2: lint, prettier:check, check-types, build all exit 0 |
 | TC-200 | NFR-13 Node 20 and 22, Windows job | **NOT RUN** (only Node 26.15.0 installed) | Human: push the branch (the workflow runs on `capstone2-claude`) and confirm the `build` job passes on 20.x and 22.x and the `windows` job passes. CR-01 pinned `vitest` 4.1.12 and `engines.node >=20.19.0`; this is unproven until CI runs |
-| TC-201 | NFR-14 browsers | **MANUAL, blank** | Steps below |
+| TC-201 | NFR-14 browsers | **PARTLY DONE** (human: Edge only, steps 1 to 5); not complete | Results below and in 8.4 |
 | TC-202 | NFR-15 labels | **MANUAL, blank** | Steps below |
 | TC-203 | NFR-8 p95 | **Run, pass** | section 6 (search max 12.0 ms, page max 13.8 ms vs 200/500 ms) |
 | TC-204 | DR-36 README limits | **Read by me, human to confirm** | `README.md` Limits states "One process per data directory" and "There is no restock path". The test case is a human reading; mark it confirmed once read |
@@ -257,19 +259,40 @@ TC-201 steps, each of Chrome, Edge, Firefox, after `npm run build && npm start` 
 
 TC-202: in each browser click each label and confirm focus moves to its field; tab through each form and confirm every field has a label.
 
-Browser results (left blank for the human):
+Browser results (reported by the human, 2026-12-24; blank means not done):
 
 | Step | Chrome | Edge | Firefox |
 |---|---|---|---|
-| TC-201 add item | | | |
-| TC-201 search name and category | | | |
-| TC-201 no-match message | | | |
-| TC-201 order and receipt link | | | |
-| TC-201 receipt as plain text | | | |
+| TC-201 add item | | Pass | |
+| TC-201 search name and category | | Pass | |
+| TC-201 no-match message | | Pass | |
+| TC-201 order and receipt link | | Pass | |
+| TC-201 receipt as plain text | | Pass | |
 | TC-201 noscript notice | | | |
 | TC-201 no CSP console errors | | | |
 | TC-202 labels and tab order | | | |
 | TC-204 README limits confirmed | | | |
+
+### 8.4 Human browser run (reported 2026-12-24)
+
+The human ran the app in Microsoft Edge (version not recorded). I did not observe the run; this records their screenshots and reply.
+
+Code under test: as of commit `dcba581`, that is, **before** the follow-up stock-display fix.
+
+| What the human did | Observed | Result |
+|---|---|---|
+| Added an item (Tomato, category Veg) | Item added | Pass |
+| Searched by name (`tomato`, lower case) and by category (`Veg`) | Search worked | Pass |
+| Searched with no match (`xpy`) | `No plants found` | Pass |
+| Ordered one Tomato | `Order ORD-0004 placed. View receipt` | Pass |
+| Opened the receipt | Plain text, `ORD-0004`, total `$30.00` | Pass |
+| Rated Tomato 2 (not a checklist step) | Average showed `2.0` after a refresh | Observed |
+
+**Finding:** the Stock cell did not change on screen after ordering until the page was refreshed. It was then fixed separately, and the human has since rechecked the fixed build in Edge (below).
+
+**Recheck after the fix (reported 2026-12-24):** Edge, after placing an order without refreshing. The human's report: "pass, stock went down". No version, numbers or screenshot were given. I did not observe it.
+
+**Not done (blank):** Chrome, Firefox, the `noscript` notice, the CSP console-error check, TC-202 (labels and tab order) and TC-204.
 
 ## 9. Requirement-to-evidence matrix
 
@@ -288,7 +311,7 @@ Browser results (left blank for the human):
 | FR-9 Quantity, oversell | TC-25, 86-89, 114, 153, 167; live 409/400 | Pass |
 | FR-10 Concurrent orders | TC-36, 37, 102, 121, 168 | Pass |
 | FR-11 Order total | TC-85, 166, 183; live `$25.00` | Pass |
-| FR-12 Confirmation | TC-131, 134, 135, 152, 166; live `receiptUrl` | Pass (browser display is manual, TC-201 step 4) |
+| FR-12 Confirmation | TC-131, 134, 135, 152, 166; live `receiptUrl` | Pass (display seen by the human in Edge only, 8.4; Chrome and Firefox not done) |
 | FR-13 Receipt | TC-9, 10, 49, 91, 93-95, 98, 181-186, 191; live receipt | Pass |
 | FR-14 View receipt | TC-50, 106-108, 141, 156, 157, 169, 188; live | Pass |
 | FR-15 Rate item | TC-26, 67, 71, 111, 131, 137, 158, 170; live | Pass |
@@ -310,7 +333,7 @@ Browser results (left blank for the human):
 | NFR-11 Static checks | TC-199 (run) | Pass |
 | NFR-12 Traceability | TC-195, 196 | Pass |
 | NFR-13 Node 20 and 22 | TC-200 | **NOT RUN, manual/CI** |
-| NFR-14 Browsers | TC-130 (auto, pass), TC-201 | Automated part pass; **browser part MANUAL, blank** |
+| NFR-14 Browsers | TC-130 (auto, pass), TC-201 | Automated part pass; **browser part PARTLY DONE** (TC-201: Edge only, steps 1 to 5; noscript, CSP console, Chrome, Firefox not done) |
 | NFR-15 Accessibility | TC-129 (auto, pass), TC-202 | Automated part pass; **browser part MANUAL, blank** |
 | NFR-16 No partial data file | TC-40, 41, 43, 59, 60, 66, 113, 118 | Pass |
 | NFR-17 Failed order changes nothing | TC-52, 103-105, 119 | Pass |
@@ -323,7 +346,9 @@ Browser results (left blank for the human):
 - Node 20.x, Node 22.x and the `windows-latest` CI job were not run. Only Node 26.15.0 is installed. `@types/node` 26 type-checks APIs Node 20 lacks, so the matrix is the real safeguard (development-report W6-3, code-review CR-01).
 - Nothing is committed, so CI itself has not run on this code and a clean `git clone` with `core.autocrlf=false` was not possible. The clean-copy run in section 4 is the substitute, on Windows with the local line-ending setting.
 - Coverage excludes `src/server.ts`; graceful SIGINT/SIGTERM shutdown has no automated test and no manual result yet.
-- No real browser was used: NFR-14 and NFR-15 browser results are blank.
+- Browser coverage is partial: the human ran some TC-201 steps in Edge only (version not recorded), on code before the stock-display fix (8.4). After the fix, only the stock update after an order was rechecked, in Edge (8.4). Chrome, Firefox, the `noscript` notice, CSP console errors and all of TC-202 are not done, so NFR-14 and NFR-15 are not signed off.
+- Automated results in this file are from 2026-12-16 and were not re-run for the 2026-12-24 updates, so sections 1 to 9 do not cover the stock-display fix.
+- Fixed working tree, 2026-12-24, **as reported by the development stage, not re-run by me**: lint, check-types and build pass; `test:coverage:all` 32 files, 226 tests, 98.85% lines, 98.24% branches; `npm audit` (high) 0 vulnerabilities; `prettier:check` fails locally on 62 files due to CRLF line endings, while the check with `--end-of-line auto` on `src` and `__tests__` passes.
 - p95 numbers come from one local machine and are not a guarantee on CI hardware.
 - Accepted review items still open and unchanged: CR-04 (Host check is case-sensitive, fails closed), CR-05 (no `fsync`, documented in README), CR-08 to CR-10, CR-12 to CR-15 (see `code-review.md` section 8).
 - Single process per data directory and no restock path are documented product limits (README).
