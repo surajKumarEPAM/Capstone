@@ -1,0 +1,55 @@
+name: Claude-Project CI
+
+# GitHub only runs workflows from the repository root, so this mirrors
+# Claude-Project/.github/workflows/nodejs.yml and runs inside that folder.
+
+on:
+  push:
+    branches: [main]
+    paths: ['Claude-Project/**', '.github/workflows/claude-project.yml']
+  pull_request:
+    branches: [main]
+    paths: ['Claude-Project/**', '.github/workflows/claude-project.yml']
+
+defaults:
+  run:
+    working-directory: Claude-Project
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        node-version: [20.x, 22.x]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node-version }}
+          cache: npm
+          cache-dependency-path: Claude-Project/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run prettier:check
+      - run: npm run check-types
+      - run: npm test
+      - run: npm run test:integration
+      - run: npm run build
+      - run: npm run test:coverage:all
+      - run: npm audit --audit-level=high
+
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.x
+          cache: npm
+          cache-dependency-path: Claude-Project/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run check-types
+      - run: npm test
+      - run: npm run test:integration
+      - run: npm run build
