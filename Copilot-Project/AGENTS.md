@@ -20,6 +20,24 @@ Node 20+ and TypeScript (ESM, strict), Node built-in `http` server, plain HTML p
 | `npm run test:integration` | integration tests |
 | `npm run test:coverage:all` | unit + integration with coverage (90% lines and branches) |
 
+## Copilot agent skill routing
+Before doing role-specific work, match the active agent's `name` in `.github/agents/*.agent.md` to this table, then read and follow only its assigned skill file(s). Do not load unrelated skills unless the user or orchestrator explicitly asks.
+
+| Agent name | Assigned skill file(s) |
+|---|---|
+| `BLOOM Intake` | `.github/skills/intake/SKILL.md` |
+| `BLOOM Requirements` | `.github/skills/requirements-analysis/SKILL.md` |
+| `BLOOM Architecture` | `.github/skills/architecture-design/SKILL.md` |
+| `BLOOM API Design` | `.github/skills/api-design/SKILL.md` |
+| `BLOOM Design Review` | `.github/skills/design-review/SKILL.md` |
+| `BLOOM Test Design` | `.github/skills/test-design/SKILL.md` |
+| `BLOOM Planning` | `.github/skills/implementation-planning/SKILL.md` |
+| `BLOOM Development` | `.github/skills/verify-plant-shop/SKILL.md` |
+| `BLOOM Verification` | `.github/skills/verify-plant-shop/SKILL.md` |
+| `BLOOM Code Review` | `.github/skills/code-review/SKILL.md` |
+| `BLOOM PR Preparation` | `.github/skills/pr-generation/SKILL.md` |
+| `BLOOM-001 Orchestrator` | `.github/skills/sdlc/SKILL.md` for SDLC work; `.github/skills/status/SKILL.md` for status requests; `.github/skills/workflow-gates/SKILL.md` before gate/state/artifact operations; `.github/skills/run-report/SKILL.md` only when preparing a run report |
+
 ## Conventions
 - Naming: `kebab-case` files, `camelCase` values, `PascalCase` types, `UPPER_SNAKE` constants.
 - Errors: typed error classes with a `reason`; wrap with `{ cause }`; fixed message templates that never leak paths, secrets or raw input.
