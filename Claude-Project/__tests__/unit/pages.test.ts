@@ -41,6 +41,14 @@ describe('pages', () => {
     expect(html).toContain('<td>Not Found</td><td>No ratings yet</td>');
   });
 
+  it('keeps Stock in the fourth column, where the client script updates it', () => {
+    const html = renderSearchPage('', [result({ stock: 7 })]);
+    const headers = [...html.matchAll(/<th>([^<]*)<\/th>/g)].map((match) => match[1]);
+    const cells = [...html.matchAll(/<td>(.*?)<\/td>/g)].map((match) => match[1]);
+    expect(headers[3]).toBe('Stock');
+    expect(cells[3]).toBe('7');
+  });
+
   it('TC-125: no match message', () => {
     const html = renderSearchPage('zzz', []);
     expect(html).toContain('<p>No plants found</p>');
