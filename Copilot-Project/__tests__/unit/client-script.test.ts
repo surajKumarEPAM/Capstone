@@ -21,6 +21,11 @@ class FakeElement {
   private readonly fields = new Map<string, { value: string }>();
   private handler: SubmitHandler | undefined;
   prevented = false;
+  row: { readonly cells: readonly FakeElement[] } | null = null;
+
+  closest(selector: string): { readonly cells: readonly FakeElement[] } | null {
+    return selector === 'tr' ? this.row : null;
+  }
 
   constructor(
     fields: Readonly<Record<string, string>> = {},
@@ -124,7 +129,55 @@ function run(answer: () => Promise<FakeResponse>, options: { withStatus?: boolea
   return { status, addForm, orderForm, ratingForm, calls, reloads };
 }
 
+function withRow(page: Page, stock: string): FakeElement[] {
+  const cells = ['Fern', 'Indoor', '$4.50', stock, 'Green'].map((text) => {
+    const cell = new FakeElement();
+    cell.textContent = text;
+    return cell;
+  });
+  page.orderForm.row = { cells };
+  return cells;
+}
+
+function texts(cells: readonly FakeElement[]): string[] {
+  return cells.map((cell) => cell.textContent);
+}
+
 describe('client script', () => {
+  it('reduces the Stock cell after a successful order and keeps the receipt link', async () => {
+    const page = run(() =>
+      respond(true, { order: { quantity: 2 }, receiptUrl: '/receipts/ORD-0001' }),
+    );
+    const cells = withRow(page, '5');
+    page.orderForm.submit();
+    await flush();
+    expect(texts(cells)).toEqual(['Fern', 'Indoor', '$4.50', '3', 'Green']);
+    expect(page.status.textContent).toBe('Order ORD-0001 placed. ');
+    expect(page.status.children[0]?.getAttribute('href')).toBe('/receipts/ORD-0001');
+    page.orderForm.submit();
+    await flush();
+    expect(cells[3]?.textContent).toBe('1');
+    page.orderForm.submit();
+    await flush();
+    expect(cells[3]?.textContent).toBe('0');
+  });
+
+  it('leaves the Stock cell unchanged when the order fails', async () => {
+    const answers = [
+      () => respond(false, { error: { message: 'Not enough stock for this order.' } }),
+      () => Promise.reject(new Error('down')),
+      () => respond(true, null),
+      () => respond(true, { order: { quantity: '2' } }),
+    ];
+    for (const answer of answers) {
+      const page = run(answer);
+      const cells = withRow(page, '5');
+      page.orderForm.submit();
+      await flush();
+      expect(cells[3]?.textContent).toBe('5');
+    }
+  });
+
   it('TC-133: add form posts JSON', async () => {
     const page = run(() => respond(true, { item: {} }));
     page.addForm.submit();

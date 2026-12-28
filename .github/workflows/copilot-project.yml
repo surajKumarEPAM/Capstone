@@ -8,7 +8,7 @@ on:
     branches: [Copilot_Project]
     paths: ['Copilot-Project/**', '.github/workflows/copilot-project.yml']
   pull_request:
-    branches: [main]
+    branches: [Copilot_Project]
     paths: ['Copilot-Project/**', '.github/workflows/copilot-project.yml']
 
 defaults:
